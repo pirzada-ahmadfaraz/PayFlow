@@ -13,12 +13,6 @@ dist/
 # Testing
 coverage/
 
-# Environment files
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
 
 # Debug logs
 npm-debug.log*
@@ -42,11 +36,6 @@ Thumbs.db
 *.tsbuildinfo
 next-env.d.ts
 
-# Wallet/Security - NEVER COMMIT
-*.wallet
-*.keys
-.wallet-keys.json
-*.pem
 
 # Claude Code
 .claude/

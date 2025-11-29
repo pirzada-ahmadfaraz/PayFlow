@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { checkAddressForPayments, getTransaction } from "@/lib/blockfrost";
+import { SWAP_STATUS } from "@/lib/constants";
 
 /**
  * Cron job to check pending invoices for payments
@@ -38,6 +39,7 @@ export async function GET(request: NextRequest) {
         currency,
         status,
         created_at,
+        payout_asset,
         invoice_addresses (address)
       `
       )
@@ -95,25 +97,32 @@ export async function GET(request: NextRequest) {
 
             // Check if payment covers the invoice amount
             const invoiceAmount = parseFloat(invoice.amount);
+            let newStatus = "pending";
+
             if (paymentInfo.totalAda > invoiceAmount) {
-              // Overpayment received
-              await (supabase as any)
-                .from("invoices")
-                .update({ status: "overpaid" })
-                .eq("id", invoice.id);
+              newStatus = "overpaid";
             } else if (paymentInfo.totalAda >= invoiceAmount) {
-              // Exact payment or slightly over (within rounding)
-              await (supabase as any)
-                .from("invoices")
-                .update({ status: "paid" })
-                .eq("id", invoice.id);
+              newStatus = "paid";
             } else if (paymentInfo.totalAda > 0) {
-              // Partial payment
-              await (supabase as any)
-                .from("invoices")
-                .update({ status: "partial" })
-                .eq("id", invoice.id);
+              newStatus = "partial";
             }
+
+            // Build update object - include swap_status for USDA invoices
+            const updateData: any = { status: newStatus };
+
+            // If invoice is for USDA payout and payment is sufficient, queue for swap
+            if (
+              (invoice as any).payout_asset === "USDA" &&
+              (newStatus === "paid" || newStatus === "overpaid")
+            ) {
+              updateData.swap_status = SWAP_STATUS.PENDING;
+              console.log(`[Payment Check] Invoice ${invoice.id} queued for USDA swap`);
+            }
+
+            await (supabase as any)
+              .from("invoices")
+              .update(updateData)
+              .eq("id", invoice.id);
 
             updated++;
           }

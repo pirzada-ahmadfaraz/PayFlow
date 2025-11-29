@@ -61,12 +61,21 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { amount, currency, memo, itemName, expiresAt, recipientEmail } = body;
+    const { amount, currency, memo, itemName, expiresAt, recipientEmail, payoutAsset } = body;
 
     // Validate required fields
     if (!amount || !currency || !itemName) {
       return NextResponse.json(
         { error: "Missing required fields: amount, currency, itemName" },
+        { status: 400 }
+      );
+    }
+
+    // Validate payout asset if provided
+    const validPayoutAssets = ["ADA", "USDA"];
+    if (payoutAsset && !validPayoutAssets.includes(payoutAsset)) {
+      return NextResponse.json(
+        { error: "Invalid payout asset. Must be ADA or USDA" },
         { status: 400 }
       );
     }
@@ -105,6 +114,7 @@ export async function POST(request: NextRequest) {
         status: "pending",
         expires_at: expiresAt || null,
         recipient_email: recipientEmail || null,
+        payout_asset: payoutAsset || "ADA", // Default to ADA if not specified
       })
       .select()
       .single();
