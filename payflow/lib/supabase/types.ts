@@ -1,15 +1,9 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[];
-
+export type Json = string | number | boolean | null | {
+  [key: string]: Json | undefined;
+} | Json[];
 export type InvoiceStatus = "pending" | "paid" | "partial" | "overpaid" | "expired" | "cancelled";
 export type PaymentStatus = "pending" | "confirmed" | "failed";
 export type WithdrawalStatus = "pending" | "processing" | "completed" | "failed";
-
 export interface Database {
   public: {
     Tables: {
@@ -186,12 +180,12 @@ export interface Database {
         };
       };
     };
-    Views: {
-      [_ in never]: never;
-    };
+    Views: { [_ in never]: never };
     Functions: {
       get_next_invoice_number: {
-        Args: { p_user_id: string };
+        Args: {
+          p_user_id: string;
+        };
         Returns: number;
       };
     };
@@ -202,4 +196,3 @@ export interface Database {
     };
   };
 }
-

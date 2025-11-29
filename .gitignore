@@ -9,25 +9,36 @@ node_modules/
 out/
 build/
 dist/
+*.out
+a.out
 
 # Testing
 coverage/
 
+# Environment variables - NEVER COMMIT
+.env
+.env.*
+.env.local
+.env.*.local
+!.env.example
 
 # Debug logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 
 # OS files
 .DS_Store
 Thumbs.db
+*.DS_Store
 
 # IDE/Editor
 .vscode/
 .idea/
 *.swp
 *.swo
+*.sublime-*
 
 # Vercel
 .vercel
@@ -36,6 +47,22 @@ Thumbs.db
 *.tsbuildinfo
 next-env.d.ts
 
+# Wallet/Keys - NEVER COMMIT
+*.wallet
+*.keys
+*.skey
+*.vkey
+.wallet-keys.json
+wallet.json
+*.pem
+
+# Supabase local
+supabase/.branches
+supabase/.temp
 
 # Claude Code
 .claude/
+
+# Misc
+*.log
+.turbo

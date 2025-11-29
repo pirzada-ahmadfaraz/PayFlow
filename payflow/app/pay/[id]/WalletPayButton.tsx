@@ -7,7 +7,6 @@ import { Button } from "@/components/ui";
 import WalletButton from "@/components/WalletButton";
 import { EXPLORER_URL } from "@/lib/constants";
 import { formatAda } from "@/lib/price";
-
 interface WalletPayButtonProps {
   address: string;
   amount: string;
@@ -16,55 +15,47 @@ interface WalletPayButtonProps {
   itemName: string;
   onPaymentSuccess: (txHash: string) => void;
 }
-
 export default function WalletPayButton({
   address,
   amount,
   currency,
   invoiceNumber,
   itemName,
-  onPaymentSuccess,
+  onPaymentSuccess
 }: WalletPayButtonProps) {
-  const { connected, wallet } = useWallet();
+  const {
+    connected,
+    wallet
+  } = useWallet();
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const handlePayWithWallet = async () => {
     if (!connected || !wallet || !address) {
       toast.error("Please connect your wallet first");
       return;
     }
-
     setIsSubmitting(true);
     try {
-      const { Transaction } = await import("@meshsdk/core");
-      const tx = new Transaction({ initiator: wallet });
-
+      const {
+        Transaction
+      } = await import("@meshsdk/core");
+      const tx = new Transaction({
+        initiator: wallet
+      });
       const amountNum = parseFloat(amount);
-
       if (currency === "ADA") {
-        // Convert to lovelace
         const lovelace = Math.floor(amountNum * 1_000_000).toString();
         tx.sendLovelace(address, lovelace);
       } else {
-        // Handle native tokens
         toast.error("Token payments not yet supported via wallet");
         setIsSubmitting(false);
         return;
       }
-
-      // Add metadata
       tx.setMetadata(674, {
-        msg: [
-          `PayFlow Payment`,
-          `Invoice: #${invoiceNumber}`,
-          `Item: ${itemName}`,
-        ],
+        msg: [`PayFlow Payment`, `Invoice: #${invoiceNumber}`, `Item: ${itemName}`]
       });
-
       const unsignedTx = await tx.build();
       const signedTx = await wallet.signTx(unsignedTx);
       const hash = await wallet.submitTx(signedTx);
-
       onPaymentSuccess(hash);
       toast.success("Payment submitted successfully!");
     } catch (err: any) {
@@ -80,26 +71,10 @@ export default function WalletPayButton({
       setIsSubmitting(false);
     }
   };
-
   if (!connected) {
     return <WalletButton label="Connect Wallet to Pay" />;
   }
-
-  return (
-    <Button
-      fullWidth
-      size="lg"
-      onClick={handlePayWithWallet}
-      loading={isSubmitting}
-    >
+  return <Button fullWidth size="lg" onClick={handlePayWithWallet} loading={isSubmitting}>
       Pay {formatAda(parseFloat(amount))} ADA
-    </Button>
-  );
+    </Button>;
 }
-
-
-
-
-
-
-

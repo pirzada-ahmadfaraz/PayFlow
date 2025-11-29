@@ -5,13 +5,12 @@ import { toast } from "sonner";
 import { useSupabase } from "@/components/providers/SupabaseProvider";
 import { Button, Card, Input } from "@/components/ui";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-
 interface ApiKey {
   id: string;
   name: string;
   public_key: string;
   secret_key_prefix: string;
-  secret_key?: string; // Only present on creation
+  secret_key?: string;
   mode: "test" | "live";
   permissions: string[];
   rate_limit: number;
@@ -19,9 +18,11 @@ interface ApiKey {
   last_used_at: string | null;
   created_at: string;
 }
-
 export default function ApiKeysPage() {
-  const { user, isLoading: isAuthLoading } = useSupabase();
+  const {
+    user,
+    isLoading: isAuthLoading
+  } = useSupabase();
   const [apiKeys, setApiKeys] = useState<ApiKey[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
@@ -29,13 +30,11 @@ export default function ApiKeysPage() {
   const [newKeyName, setNewKeyName] = useState("");
   const [newKeyMode, setNewKeyMode] = useState<"test" | "live">("test");
   const [newlyCreatedKey, setNewlyCreatedKey] = useState<ApiKey | null>(null);
-
   useEffect(() => {
     if (user) {
       loadApiKeys();
     }
   }, [user]);
-
   const loadApiKeys = async () => {
     setIsLoading(true);
     try {
@@ -52,23 +51,24 @@ export default function ApiKeysPage() {
       setIsLoading(false);
     }
   };
-
   const createApiKey = async () => {
     if (!newKeyName.trim()) {
       toast.error("Please enter a name for the API key");
       return;
     }
-
     setIsCreating(true);
     try {
       const response = await fetch("/api/v1/keys", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newKeyName, mode: newKeyMode }),
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: newKeyName,
+          mode: newKeyMode
+        })
       });
-
       const data = await response.json();
-
       if (response.ok) {
         setNewlyCreatedKey(data);
         toast.success("API key created successfully!");
@@ -84,17 +84,14 @@ export default function ApiKeysPage() {
       setIsCreating(false);
     }
   };
-
   const deleteApiKey = async (keyId: string) => {
     if (!confirm("Are you sure you want to delete this API key? This action cannot be undone.")) {
       return;
     }
-
     try {
       const response = await fetch(`/api/v1/keys?id=${keyId}`, {
-        method: "DELETE",
+        method: "DELETE"
       });
-
       if (response.ok) {
         toast.success("API key deleted");
         loadApiKeys();
@@ -106,15 +103,18 @@ export default function ApiKeysPage() {
       toast.error("Failed to delete API key");
     }
   };
-
   const toggleApiKey = async (keyId: string, isActive: boolean) => {
     try {
       const response = await fetch("/api/v1/keys", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: keyId, is_active: !isActive }),
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          id: keyId,
+          is_active: !isActive
+        })
       });
-
       if (response.ok) {
         toast.success(isActive ? "API key disabled" : "API key enabled");
         loadApiKeys();
@@ -126,26 +126,20 @@ export default function ApiKeysPage() {
       toast.error("Failed to update API key");
     }
   };
-
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     toast.success(`${label} copied to clipboard`);
   };
-
   if (isAuthLoading) {
-    return (
-      <div className="space-y-8">
+    return <div className="space-y-8">
         <div className="animate-fadeIn">
           <h1 className="text-display-sm font-bold text-text-primary">API Keys</h1>
           <p className="text-text-secondary mt-1">Loading...</p>
         </div>
-      </div>
-    );
+      </div>;
   }
+  return <div className="space-y-8">
 
-  return (
-    <div className="space-y-8">
-      {/* Header */}
       <div className="flex items-center justify-between animate-fadeIn">
         <div>
           <h1 className="text-display-sm font-bold text-text-primary">API Keys</h1>
@@ -158,9 +152,7 @@ export default function ApiKeysPage() {
         </Button>
       </div>
 
-      {/* Newly Created Key Alert */}
-      {newlyCreatedKey && newlyCreatedKey.secret_key && (
-        <Card className="animate-fadeIn border-2 border-warning bg-warning-muted">
+      {newlyCreatedKey && newlyCreatedKey.secret_key && <Card className="animate-fadeIn border-2 border-warning bg-warning-muted">
           <div className="flex items-start gap-4">
             <div className="w-10 h-10 rounded-xl bg-warning/20 flex items-center justify-center flex-shrink-0">
               <svg className="w-5 h-5 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
@@ -180,11 +172,7 @@ export default function ApiKeysPage() {
                     <code className="flex-1 p-2 rounded bg-bg-primary text-sm font-mono text-text-primary break-all">
                       {newlyCreatedKey.public_key}
                     </code>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => copyToClipboard(newlyCreatedKey.public_key, "Public key")}
-                    >
+                    <Button size="sm" variant="secondary" onClick={() => copyToClipboard(newlyCreatedKey.public_key, "Public key")}>
                       Copy
                     </Button>
                   </div>
@@ -196,30 +184,20 @@ export default function ApiKeysPage() {
                     <code className="flex-1 p-2 rounded bg-bg-primary text-sm font-mono text-text-primary break-all">
                       {newlyCreatedKey.secret_key}
                     </code>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => copyToClipboard(newlyCreatedKey.secret_key!, "Secret key")}
-                    >
+                    <Button size="sm" variant="secondary" onClick={() => copyToClipboard(newlyCreatedKey.secret_key!, "Secret key")}>
                       Copy
                     </Button>
                   </div>
                 </div>
               </div>
 
-              <Button
-                className="mt-4"
-                variant="secondary"
-                onClick={() => setNewlyCreatedKey(null)}
-              >
+              <Button className="mt-4" variant="secondary" onClick={() => setNewlyCreatedKey(null)}>
                 I&apos;ve Saved My Key
               </Button>
             </div>
           </div>
-        </Card>
-      )}
+        </Card>}
 
-      {/* API Keys List */}
       <Card className="animate-fadeIn delay-100">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
@@ -233,25 +211,16 @@ export default function ApiKeysPage() {
               <p className="text-sm text-text-muted">{apiKeys.length} key{apiKeys.length !== 1 ? 's' : ''}</p>
             </div>
           </div>
-          <button
-            onClick={loadApiKeys}
-            disabled={isLoading}
-            className="p-2 rounded-lg hover:bg-bg-tertiary transition-colors text-text-muted hover:text-text-primary disabled:opacity-50"
-          >
+          <button onClick={loadApiKeys} disabled={isLoading} className="p-2 rounded-lg hover:bg-bg-tertiary transition-colors text-text-muted hover:text-text-primary disabled:opacity-50">
             <svg className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
             </svg>
           </button>
         </div>
 
-        {isLoading ? (
-          <div className="space-y-4">
-            {[1, 2].map((i) => (
-              <div key={i} className="h-24 bg-bg-tertiary rounded-xl animate-shimmer" />
-            ))}
-          </div>
-        ) : apiKeys.length === 0 ? (
-          <div className="text-center py-12">
+        {isLoading ? <div className="space-y-4">
+            {[1, 2].map(i => <div key={i} className="h-24 bg-bg-tertiary rounded-xl animate-shimmer" />)}
+          </div> : apiKeys.length === 0 ? <div className="text-center py-12">
             <div className="w-16 h-16 rounded-2xl bg-bg-tertiary flex items-center justify-center mx-auto mb-4">
               <svg className="w-8 h-8 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
@@ -259,16 +228,8 @@ export default function ApiKeysPage() {
             </div>
             <p className="text-text-secondary font-medium">No API keys yet</p>
             <p className="text-sm text-text-muted mt-1">Create your first API key to start integrating</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {apiKeys.map((key) => (
-              <div
-                key={key.id}
-                className={`p-4 rounded-xl border-2 transition-all ${
-                  key.is_active ? 'border-border' : 'border-border bg-bg-tertiary/50 opacity-60'
-                }`}
-              >
+          </div> : <div className="space-y-4">
+            {apiKeys.map(key => <div key={key.id} className={`p-4 rounded-xl border-2 transition-all ${key.is_active ? 'border-border' : 'border-border bg-bg-tertiary/50 opacity-60'}`}>
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2">
@@ -276,19 +237,14 @@ export default function ApiKeysPage() {
                       <StatusBadge status={key.mode === "live" ? "paid" : "pending"} size="sm">
                         {key.mode}
                       </StatusBadge>
-                      {!key.is_active && (
-                        <StatusBadge status="expired" size="sm">Disabled</StatusBadge>
-                      )}
+                      {!key.is_active && <StatusBadge status="expired" size="sm">Disabled</StatusBadge>}
                     </div>
 
                     <div className="space-y-1 text-sm">
                       <div className="flex items-center gap-2">
                         <span className="text-text-muted">Public:</span>
                         <code className="font-mono text-text-secondary">{key.public_key}</code>
-                        <button
-                          onClick={() => copyToClipboard(key.public_key, "Public key")}
-                          className="text-accent hover:text-accent-hover"
-                        >
+                        <button onClick={() => copyToClipboard(key.public_key, "Public key")} className="text-accent hover:text-accent-hover">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                           </svg>
@@ -302,36 +258,23 @@ export default function ApiKeysPage() {
 
                     <div className="flex items-center gap-4 mt-3 text-xs text-text-muted">
                       <span>Created {new Date(key.created_at).toLocaleDateString()}</span>
-                      {key.last_used_at && (
-                        <span>Last used {new Date(key.last_used_at).toLocaleDateString()}</span>
-                      )}
+                      {key.last_used_at && <span>Last used {new Date(key.last_used_at).toLocaleDateString()}</span>}
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => toggleApiKey(key.id, key.is_active)}
-                    >
+                    <Button size="sm" variant="secondary" onClick={() => toggleApiKey(key.id, key.is_active)}>
                       {key.is_active ? "Disable" : "Enable"}
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="danger"
-                      onClick={() => deleteApiKey(key.id)}
-                    >
+                    <Button size="sm" variant="danger" onClick={() => deleteApiKey(key.id)}>
                       Delete
                     </Button>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              </div>)}
+          </div>}
       </Card>
 
-      {/* Documentation Card */}
       <Card className="animate-fadeIn delay-200">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-xl bg-cyan-muted flex items-center justify-center">
@@ -347,7 +290,7 @@ export default function ApiKeysPage() {
 
         <div className="bg-bg-tertiary rounded-xl p-4 font-mono text-sm overflow-x-auto">
           <pre className="text-text-secondary">
-{`# Create a checkout session
+          {`# Create a checkout session
 curl -X POST https://your-domain.com/api/v1/checkout/sessions \\
   -H "Authorization: Bearer sk_test_your_secret_key" \\
   -H "Content-Type: application/json" \\
@@ -362,42 +305,21 @@ curl -X POST https://your-domain.com/api/v1/checkout/sessions \\
         </div>
       </Card>
 
-      {/* Create Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      {showCreateModal && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <Card className="w-full max-w-md animate-fadeIn">
             <h2 className="text-xl font-semibold text-text-primary mb-4">Create API Key</h2>
 
             <div className="space-y-4">
-              <Input
-                label="Key Name"
-                placeholder="e.g., Production Key, My Store"
-                value={newKeyName}
-                onChange={(e) => setNewKeyName(e.target.value)}
-              />
+              <Input label="Key Name" placeholder="e.g., Production Key, My Store" value={newKeyName} onChange={e => setNewKeyName(e.target.value)} />
 
               <div>
                 <label className="block text-sm font-medium text-text-secondary mb-2">Mode</label>
                 <div className="flex gap-3">
-                  <button
-                    onClick={() => setNewKeyMode("test")}
-                    className={`flex-1 p-3 rounded-xl border-2 transition-all ${
-                      newKeyMode === "test"
-                        ? "border-accent bg-accent-muted"
-                        : "border-border hover:border-border-hover"
-                    }`}
-                  >
+                  <button onClick={() => setNewKeyMode("test")} className={`flex-1 p-3 rounded-xl border-2 transition-all ${newKeyMode === "test" ? "border-accent bg-accent-muted" : "border-border hover:border-border-hover"}`}>
                     <div className="font-medium text-text-primary">Test</div>
                     <div className="text-xs text-text-muted">For development</div>
                   </button>
-                  <button
-                    onClick={() => setNewKeyMode("live")}
-                    className={`flex-1 p-3 rounded-xl border-2 transition-all ${
-                      newKeyMode === "live"
-                        ? "border-accent bg-accent-muted"
-                        : "border-border hover:border-border-hover"
-                    }`}
-                  >
+                  <button onClick={() => setNewKeyMode("live")} className={`flex-1 p-3 rounded-xl border-2 transition-all ${newKeyMode === "live" ? "border-accent bg-accent-muted" : "border-border hover:border-border-hover"}`}>
                     <div className="font-medium text-text-primary">Live</div>
                     <div className="text-xs text-text-muted">For production</div>
                   </button>
@@ -414,8 +336,6 @@ curl -X POST https://your-domain.com/api/v1/checkout/sessions \\
               </Button>
             </div>
           </Card>
-        </div>
-      )}
-    </div>
-  );
+        </div>}
+    </div>;
 }

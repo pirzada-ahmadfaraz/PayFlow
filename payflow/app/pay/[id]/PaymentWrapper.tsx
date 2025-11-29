@@ -2,12 +2,9 @@
 
 import dynamic from "next/dynamic";
 import type { InvoiceStatus } from "@/lib/supabase/types";
-
-// Dynamic import PaymentClient to avoid SSR issues with MeshJS and QRCode
 const PaymentClient = dynamic(() => import("./PaymentClient"), {
   ssr: false,
-  loading: () => (
-    <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center py-16 px-4">
+  loading: () => <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center py-16 px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="w-20 h-20 rounded-2xl bg-bg-tertiary animate-pulse mx-auto mb-4" />
@@ -23,9 +20,7 @@ const PaymentClient = dynamic(() => import("./PaymentClient"), {
         </div>
       </div>
     </div>
-  ),
 });
-
 interface PaymentWrapperProps {
   invoice: {
     id: string;
@@ -43,14 +38,6 @@ interface PaymentWrapperProps {
   successUrl?: string | null;
   cancelUrl?: string | null;
 }
-
 export default function PaymentWrapper(props: PaymentWrapperProps) {
   return <PaymentClient {...props} />;
 }
-
-
-
-
-
-
-

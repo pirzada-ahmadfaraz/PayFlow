@@ -5,64 +5,55 @@ import { toast } from "sonner";
 import { useSupabase } from "@/components/providers/SupabaseProvider";
 import { Button, Card, Input } from "@/components/ui";
 import type { Database } from "@/lib/supabase/types";
-
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
-
 export default function SettingsPage() {
-  const { supabase, user } = useSupabase();
+  const {
+    supabase,
+    user
+  } = useSupabase();
   const [isLoading, setIsLoading] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [formData, setFormData] = useState({
     displayName: "",
     businessName: "",
-    defaultWalletAddress: "",
+    defaultWalletAddress: ""
   });
-
   useEffect(() => {
     if (user) {
       loadProfile();
     }
   }, [user]);
-
   const loadProfile = async () => {
     if (!user) return;
-
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .single();
-
+    const {
+      data,
+      error
+    } = await supabase.from("profiles").select("*").eq("id", user.id).single();
     if (data) {
       setProfile(data as any);
       const profileData = data as any;
       setFormData({
         displayName: profileData.display_name || "",
         businessName: profileData.business_name || "",
-        defaultWalletAddress: profileData.default_wallet_address || "",
+        defaultWalletAddress: profileData.default_wallet_address || ""
       });
     }
   };
-
   const handleSave = async () => {
     if (!user) return;
-
     setIsLoading(true);
     try {
-      const { error } = await (supabase as any)
-        .from("profiles")
-        .update({
-          display_name: formData.displayName || null,
-          business_name: formData.businessName || null,
-          default_wallet_address: formData.defaultWalletAddress || null,
-        })
-        .eq("id", user.id);
-
+      const {
+        error
+      } = await (supabase as any).from("profiles").update({
+        display_name: formData.displayName || null,
+        business_name: formData.businessName || null,
+        default_wallet_address: formData.defaultWalletAddress || null
+      }).eq("id", user.id);
       if (error) {
         toast.error("Failed to update profile");
         return;
       }
-
       toast.success("Profile updated successfully");
       loadProfile();
     } catch (err) {
@@ -71,16 +62,13 @@ export default function SettingsPage() {
       setIsLoading(false);
     }
   };
+  return <div className="max-w-2xl space-y-8">
 
-  return (
-    <div className="max-w-2xl space-y-8">
-      {/* Header */}
       <div className="animate-fadeIn">
         <h1 className="text-display-sm font-bold text-text-primary">Settings</h1>
         <p className="text-text-secondary mt-1">Manage your account and preferences</p>
       </div>
 
-      {/* Profile Settings */}
       <Card variant="elevated" className="animate-fadeIn delay-100">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-accent-muted flex items-center justify-center">
@@ -95,45 +83,22 @@ export default function SettingsPage() {
         </div>
         
         <div className="space-y-5">
-          <Input
-            label="Email"
-            type="email"
-            value={user?.email || ""}
-            disabled
-            hint="Email cannot be changed"
-          />
+          <Input label="Email" type="email" value={user?.email || ""} disabled hint="Email cannot be changed" />
 
-          <Input
-            label="Display Name"
-            type="text"
-            placeholder="Your name"
-            value={formData.displayName}
-            onChange={(e) =>
-              setFormData({ ...formData, displayName: e.target.value })
-            }
-          />
+          <Input label="Display Name" type="text" placeholder="Your name" value={formData.displayName} onChange={e => setFormData({
+          ...formData,
+          displayName: e.target.value
+        })} />
 
-          <Input
-            label="Business Name"
-            type="text"
-            placeholder="Your business name"
-            value={formData.businessName}
-            onChange={(e) =>
-              setFormData({ ...formData, businessName: e.target.value })
-            }
-            hint="This will appear on your invoices"
-          />
+          <Input label="Business Name" type="text" placeholder="Your business name" value={formData.businessName} onChange={e => setFormData({
+          ...formData,
+          businessName: e.target.value
+        })} hint="This will appear on your invoices" />
 
-          <Input
-            label="Default Withdrawal Address"
-            type="text"
-            placeholder="addr1..."
-            value={formData.defaultWalletAddress}
-            onChange={(e) =>
-              setFormData({ ...formData, defaultWalletAddress: e.target.value })
-            }
-            hint="Your Cardano wallet address for withdrawals"
-          />
+          <Input label="Default Withdrawal Address" type="text" placeholder="addr1..." value={formData.defaultWalletAddress} onChange={e => setFormData({
+          ...formData,
+          defaultWalletAddress: e.target.value
+        })} hint="Your Cardano wallet address for withdrawals" />
 
           <Button onClick={handleSave} loading={isLoading}>
             Save Changes
@@ -141,7 +106,6 @@ export default function SettingsPage() {
         </div>
       </Card>
 
-      {/* Account Info */}
       <Card className="animate-fadeIn delay-200">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-cyan-muted flex items-center justify-center">
@@ -163,31 +127,26 @@ export default function SettingsPage() {
           <div className="flex justify-between py-3 border-b border-border">
             <span className="text-text-muted">Created</span>
             <span className="text-text-secondary">
-              {profile?.created_at
-                ? new Date(profile.created_at).toLocaleDateString('en-US', {
-                    month: 'long',
-                    day: 'numeric',
-                    year: 'numeric'
-                  })
-                : "-"}
+              {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('en-US', {
+              month: 'long',
+              day: 'numeric',
+              year: 'numeric'
+            }) : "-"}
             </span>
           </div>
           <div className="flex justify-between py-3">
             <span className="text-text-muted">Last Updated</span>
             <span className="text-text-secondary">
-              {profile?.updated_at
-                ? new Date(profile.updated_at).toLocaleDateString('en-US', {
-                    month: 'long',
-                    day: 'numeric',
-                    year: 'numeric'
-                  })
-                : "-"}
+              {profile?.updated_at ? new Date(profile.updated_at).toLocaleDateString('en-US', {
+              month: 'long',
+              day: 'numeric',
+              year: 'numeric'
+            }) : "-"}
             </span>
           </div>
         </div>
       </Card>
 
-      {/* Danger Zone */}
       <Card className="border-error/30 animate-fadeIn delay-300">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-error-muted flex items-center justify-center">
@@ -204,13 +163,9 @@ export default function SettingsPage() {
         <p className="text-sm text-text-secondary mb-4">
           Once you delete your account, there is no going back. Please be certain.
         </p>
-        <Button
-          variant="danger"
-          onClick={() => toast.error("Account deletion is not available yet")}
-        >
+        <Button variant="danger" onClick={() => toast.error("Account deletion is not available yet")}>
           Delete Account
         </Button>
       </Card>
-    </div>
-  );
+    </div>;
 }

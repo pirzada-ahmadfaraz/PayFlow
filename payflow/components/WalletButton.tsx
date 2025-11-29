@@ -1,29 +1,27 @@
 "use client";
 
 import { CardanoWallet, useWallet } from "@meshsdk/react";
-
 interface WalletButtonProps {
   label?: string;
   onConnected?: (address: string) => void;
 }
-
-export default function WalletButton({ label, onConnected }: WalletButtonProps) {
-  const { connected, wallet } = useWallet();
-
-  // When connected, get the address and call callback
+export default function WalletButton({
+  label,
+  onConnected
+}: WalletButtonProps) {
+  const {
+    connected,
+    wallet
+  } = useWallet();
   if (connected && wallet && onConnected) {
-    wallet.getUsedAddresses().then((addresses) => {
+    wallet.getUsedAddresses().then(addresses => {
       if (addresses.length > 0) {
         onConnected(addresses[0]);
       }
     });
   }
-
-  return (
-    <div className="wallet-button-wrapper">
-      <CardanoWallet 
-        label={label || "Connect Wallet"}
-      />
+  return <div className="wallet-button-wrapper">
+      <CardanoWallet label={label || "Connect Wallet"} />
       <style jsx global>{`
         .wallet-button-wrapper {
           display: flex;
@@ -48,7 +46,6 @@ export default function WalletButton({ label, onConnected }: WalletButtonProps) 
         .wallet-button-wrapper button:active {
           transform: translateY(0);
         }
-        /* Style the wallet dropdown */
         .wallet-button-wrapper [class*="menu"] {
           background: #12121a !important;
           border: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -67,14 +64,13 @@ export default function WalletButton({ label, onConnected }: WalletButtonProps) 
           transform: none !important;
         }
       `}</style>
-    </div>
-  );
+    </div>;
 }
-
-// Hook to get connected wallet address
 export function useWalletAddress() {
-  const { connected, wallet } = useWallet();
-  
+  const {
+    connected,
+    wallet
+  } = useWallet();
   const getAddress = async (): Promise<string | null> => {
     if (!connected || !wallet) return null;
     try {
@@ -84,6 +80,9 @@ export function useWalletAddress() {
       return null;
     }
   };
-
-  return { connected, wallet, getAddress };
+  return {
+    connected,
+    wallet,
+    getAddress
+  };
 }

@@ -1,32 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-
-/**
- * Demo endpoint to showcase the MinSwap swap flow
- * This is purely for demonstration/presentation purposes
- * Run this and screenshot the terminal logs for your PPTX
- *
- * Usage: GET /api/demo/swap-flow?amount=10
- */
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
+  const {
+    searchParams
+  } = new URL(request.url);
   const amount = parseFloat(searchParams.get("amount") || "10");
-
-  // Simulate realistic values
   const adaUsdRate = 0.38;
   const lpFeePercent = 0.003;
   const batcherFee = 2;
   const networkFee = 0.3;
-
   const swapAmount = amount - batcherFee - networkFee;
   const grossUsda = swapAmount * adaUsdRate;
   const lpFee = grossUsda * lpFeePercent;
   const netUsda = grossUsda - lpFee;
-  const minReceive = netUsda * 0.995; // 0.5% slippage
-
+  const minReceive = netUsda * 0.995;
   const mockTxHash = generateMockTxHash();
   const mockOrderId = `minswap_order_${Date.now()}_${Math.random().toString(16).slice(2, 10)}`;
   const mockInvoiceAddress = "addr_test1qz8fg2e9v5wlp...k7xt3uqxgjqnnj";
-
   console.log("");
   console.log("╔══════════════════════════════════════════════════════════════════════════════╗");
   console.log("║                                                                              ║");
@@ -34,8 +23,6 @@ export async function GET(request: NextRequest) {
   console.log("║                                                                              ║");
   console.log("╚══════════════════════════════════════════════════════════════════════════════╝");
   console.log("");
-
-  // Step 1: Payment Detection
   console.log("┌──────────────────────────────────────────────────────────────────────────────┐");
   console.log("│ STEP 1: PAYMENT DETECTED                                                     │");
   console.log("└──────────────────────────────────────────────────────────────────────────────┘");
@@ -46,10 +33,7 @@ export async function GET(request: NextRequest) {
   console.log(`  └─ Invoice Status: pending → paid`);
   console.log(`  └─ Payout Asset: USDA (stablecoin)`);
   console.log("");
-
   await delay(500);
-
-  // Step 2: MinSwap Quote
   console.log("┌──────────────────────────────────────────────────────────────────────────────┐");
   console.log("│ STEP 2: FETCHING MINSWAP QUOTE                                               │");
   console.log("└──────────────────────────────────────────────────────────────────────────────┘");
@@ -73,10 +57,7 @@ export async function GET(request: NextRequest) {
   console.log(`  │ Price Impact:      0.02%                     │`);
   console.log(`  └─────────────────────────────────────────────┘`);
   console.log("");
-
   await delay(500);
-
-  // Step 3: Build Order
   console.log("┌──────────────────────────────────────────────────────────────────────────────┐");
   console.log("│ STEP 3: BUILDING SWAP ORDER                                                  │");
   console.log("└──────────────────────────────────────────────────────────────────────────────┘");
@@ -91,10 +72,7 @@ export async function GET(request: NextRequest) {
   console.log(`  └─ Token Out: USDA (Anzens Stablecoin)`);
   console.log(`  └─ USDA Policy ID: fe7c786ab321f41c654ef6c1af7b3250a613c24e4213e0425a7ae456`);
   console.log("");
-
   await delay(500);
-
-  // Step 4: Sign Transaction
   console.log("┌──────────────────────────────────────────────────────────────────────────────┐");
   console.log("│ STEP 4: SIGNING TRANSACTION                                                  │");
   console.log("└──────────────────────────────────────────────────────────────────────────────┘");
@@ -104,10 +82,7 @@ export async function GET(request: NextRequest) {
   console.log(`  └─ Key derived from system wallet (CIP-1852)`);
   console.log(`  └─ Signature: ✓ Valid`);
   console.log("");
-
   await delay(500);
-
-  // Step 5: Submit to MinSwap
   console.log("┌──────────────────────────────────────────────────────────────────────────────┐");
   console.log("│ STEP 5: SUBMITTING TO MINSWAP                                                │");
   console.log("└──────────────────────────────────────────────────────────────────────────────┘");
@@ -118,10 +93,7 @@ export async function GET(request: NextRequest) {
   console.log(`  ✅ Transaction Submitted Successfully!`);
   console.log(`  └─ TX Hash: ${mockTxHash}`);
   console.log("");
-
   await delay(500);
-
-  // Step 6: Confirmation
   console.log("┌──────────────────────────────────────────────────────────────────────────────┐");
   console.log("│ STEP 6: SWAP CONFIRMED                                                       │");
   console.log("└──────────────────────────────────────────────────────────────────────────────┘");
@@ -136,10 +108,7 @@ export async function GET(request: NextRequest) {
   console.log(`  │ Address:           ${mockInvoiceAddress}    │`);
   console.log(`  └─────────────────────────────────────────────┘`);
   console.log("");
-
   await delay(500);
-
-  // Step 7: Ready for Withdrawal
   console.log("┌──────────────────────────────────────────────────────────────────────────────┐");
   console.log("│ STEP 7: READY FOR MERCHANT WITHDRAWAL                                        │");
   console.log("└──────────────────────────────────────────────────────────────────────────────┘");
@@ -152,8 +121,6 @@ export async function GET(request: NextRequest) {
   console.log("");
   console.log(`  🏦 Merchant can now withdraw USDA to their wallet!`);
   console.log("");
-
-  // Summary
   console.log("╔══════════════════════════════════════════════════════════════════════════════╗");
   console.log("║                           SWAP SUMMARY                                       ║");
   console.log("╠══════════════════════════════════════════════════════════════════════════════╣");
@@ -166,7 +133,6 @@ export async function GET(request: NextRequest) {
   console.log("");
   console.log("  ✨ Swap completed automatically - no merchant action required!");
   console.log("");
-
   return NextResponse.json({
     success: true,
     message: "Demo swap flow logged to terminal. Take screenshots for your presentation!",
@@ -174,11 +140,10 @@ export async function GET(request: NextRequest) {
       inputAda: amount,
       outputUsda: netUsda.toFixed(6),
       txHash: mockTxHash,
-      orderId: mockOrderId,
+      orderId: mockOrderId
     }
   });
 }
-
 function generateMockTxHash(): string {
   const chars = "0123456789abcdef";
   let hash = "";
@@ -187,7 +152,6 @@ function generateMockTxHash(): string {
   }
   return hash;
 }
-
 function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }

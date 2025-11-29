@@ -1,27 +1,11 @@
-/**
- * PayFlow JavaScript SDK v1.0.0
- * Accept Cardano payments on your website
- *
- * Usage:
- *   <script src="https://your-domain.com/sdk/payflow.js"></script>
- *   <script>
- *     PayFlow.init({ publicKey: 'pk_test_xxx' });
- *     PayFlow.createButton('#pay-button', { amount: 10, currency: 'ADA' });
- *   </script>
- */
-
-(function(window) {
+(function (window) {
   'use strict';
-
-  // Configuration
   const VERSION = '1.0.0';
   let config = {
     publicKey: null,
-    apiUrl: null, // Auto-detected from script src
+    apiUrl: null,
     debug: false
   };
-
-  // Auto-detect API URL from script source
   function detectApiUrl() {
     const scripts = document.getElementsByTagName('script');
     for (let i = 0; i < scripts.length; i++) {
@@ -33,39 +17,33 @@
     }
     return window.location.origin;
   }
-
-  // Logging utility
   function log(...args) {
     if (config.debug) {
       console.log('[PayFlow]', ...args);
     }
   }
-
-  // Initialize the SDK
   function init(options) {
     if (!options.publicKey) {
       console.error('[PayFlow] publicKey is required');
       return;
     }
-
     config.publicKey = options.publicKey;
     config.apiUrl = options.apiUrl || detectApiUrl();
     config.debug = options.debug || false;
-
-    log('Initialized with config:', { publicKey: config.publicKey.slice(0, 12) + '...', apiUrl: config.apiUrl });
+    log('Initialized with config:', {
+      publicKey: config.publicKey.slice(0, 12) + '...',
+      apiUrl: config.apiUrl
+    });
   }
-
-  // Create a checkout session via API
   async function createCheckoutSession(options) {
     if (!config.publicKey) {
       throw new Error('PayFlow not initialized. Call PayFlow.init() first.');
     }
-
     const response = await fetch(`${config.apiUrl}/api/v1/checkout/sessions`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${config.publicKey}` // Using public key for client-side
+        'Authorization': `Bearer ${config.publicKey}`
       },
       body: JSON.stringify({
         amount: options.amount,
@@ -78,33 +56,23 @@
         cancel_url: options.cancelUrl
       })
     });
-
     if (!response.ok) {
       const error = await response.json();
       throw new Error(error.error?.message || 'Failed to create checkout session');
     }
-
     return response.json();
   }
-
-  // Create a payment button
   function createButton(selector, options) {
-    const container = typeof selector === 'string'
-      ? document.querySelector(selector)
-      : selector;
-
+    const container = typeof selector === 'string' ? document.querySelector(selector) : selector;
     if (!container) {
       console.error('[PayFlow] Container not found:', selector);
       return;
     }
-
     const style = options.style || {};
     const theme = style.theme || 'dark';
     const size = style.size || 'medium';
     const shape = style.shape || 'rounded';
     const label = style.label || `Pay ${options.amount} ADA`;
-
-    // Create button element
     const button = document.createElement('button');
     button.className = `payflow-button payflow-${theme} payflow-${size} payflow-${shape}`;
     button.innerHTML = `
@@ -114,20 +82,13 @@
       </svg>
       <span class="payflow-label">${label}</span>
     `;
-
-    // Add styles
     addButtonStyles();
-
-    // Handle click
     button.addEventListener('click', async () => {
       button.disabled = true;
       button.classList.add('payflow-loading');
-
       try {
         const session = await createCheckoutSession(options);
         log('Checkout session created:', session.id);
-
-        // Open payment modal or redirect
         if (options.mode === 'redirect') {
           window.location.href = session.payment_url;
         } else {
@@ -143,14 +104,10 @@
         button.classList.remove('payflow-loading');
       }
     });
-
     container.appendChild(button);
     return button;
   }
-
-  // Open payment modal
   function openPaymentModal(session, options) {
-    // Create modal overlay
     const overlay = document.createElement('div');
     overlay.className = 'payflow-modal-overlay';
     overlay.innerHTML = `
@@ -182,13 +139,8 @@
         </div>
       </div>
     `;
-
-    // Add modal styles
     addModalStyles();
-
     document.body.appendChild(overlay);
-
-    // Handle close
     const closeBtn = overlay.querySelector('.payflow-modal-close');
     closeBtn.addEventListener('click', () => {
       overlay.remove();
@@ -196,9 +148,7 @@
         options.onCancel();
       }
     });
-
-    // Handle overlay click
-    overlay.addEventListener('click', (e) => {
+    overlay.addEventListener('click', e => {
       if (e.target === overlay) {
         overlay.remove();
         if (options.onCancel) {
@@ -206,8 +156,6 @@
         }
       }
     });
-
-    // Handle copy
     const copyBtn = overlay.querySelector('.payflow-copy');
     copyBtn.addEventListener('click', () => {
       navigator.clipboard.writeText(session.payment_address);
@@ -216,17 +164,12 @@
         copyBtn.textContent = 'Copy';
       }, 2000);
     });
-
-    // Poll for payment status
     pollPaymentStatus(session.id, overlay, options);
   }
-
-  // Poll for payment status
   async function pollPaymentStatus(sessionId, modal, options) {
     const statusEl = modal.querySelector('.payflow-status span');
     let attempts = 0;
-    const maxAttempts = 360; // 30 minutes at 5 second intervals
-
+    const maxAttempts = 360;
     const poll = async () => {
       try {
         const response = await fetch(`${config.apiUrl}/api/v1/checkout/sessions/${sessionId}`, {
@@ -234,18 +177,14 @@
             'Authorization': `Bearer ${config.publicKey}`
           }
         });
-
         if (!response.ok) {
           throw new Error('Failed to check payment status');
         }
-
         const session = await response.json();
         log('Payment status:', session.status, session.payment_status);
-
         if (session.status === 'completed' || session.payment_status === 'paid' || session.payment_status === 'overpaid') {
           statusEl.textContent = 'Payment confirmed!';
           modal.querySelector('.payflow-spinner').style.display = 'none';
-
           setTimeout(() => {
             modal.remove();
             if (options.onSuccess) {
@@ -262,7 +201,6 @@
           }, 1500);
           return;
         }
-
         if (session.status === 'expired' || session.status === 'cancelled') {
           statusEl.textContent = 'Payment expired';
           modal.querySelector('.payflow-spinner').style.display = 'none';
@@ -271,11 +209,9 @@
           }
           return;
         }
-
         if (session.payment_status === 'partial') {
           statusEl.textContent = `Partial payment received: ${session.amount_received} ADA`;
         }
-
         attempts++;
         if (attempts < maxAttempts) {
           setTimeout(poll, 5000);
@@ -288,39 +224,31 @@
         }
       }
     };
-
     poll();
   }
-
-  // Checkout function (programmatic)
   function checkout(options) {
     return new Promise((resolve, reject) => {
-      createCheckoutSession(options)
-        .then(session => {
-          openPaymentModal(session, {
-            ...options,
-            onSuccess: (result) => {
-              resolve(result);
-              if (options.onSuccess) options.onSuccess(result);
-            },
-            onError: (error) => {
-              reject(error);
-              if (options.onError) options.onError(error);
-            },
-            onCancel: () => {
-              reject(new Error('Payment cancelled'));
-              if (options.onCancel) options.onCancel();
-            }
-          });
-        })
-        .catch(reject);
+      createCheckoutSession(options).then(session => {
+        openPaymentModal(session, {
+          ...options,
+          onSuccess: result => {
+            resolve(result);
+            if (options.onSuccess) options.onSuccess(result);
+          },
+          onError: error => {
+            reject(error);
+            if (options.onError) options.onError(error);
+          },
+          onCancel: () => {
+            reject(new Error('Payment cancelled'));
+            if (options.onCancel) options.onCancel();
+          }
+        });
+      }).catch(reject);
     });
   }
-
-  // Add button styles
   function addButtonStyles() {
     if (document.getElementById('payflow-button-styles')) return;
-
     const style = document.createElement('style');
     style.id = 'payflow-button-styles';
     style.textContent = `
@@ -355,7 +283,6 @@
         height: 20px;
       }
 
-      /* Themes */
       .payflow-dark {
         background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
         color: white;
@@ -375,7 +302,6 @@
         background: #f0fdfa;
       }
 
-      /* Sizes */
       .payflow-small {
         padding: 8px 16px;
         font-size: 14px;
@@ -389,7 +315,6 @@
         font-size: 18px;
       }
 
-      /* Shapes */
       .payflow-square {
         border-radius: 4px;
       }
@@ -402,11 +327,8 @@
     `;
     document.head.appendChild(style);
   }
-
-  // Add modal styles
   function addModalStyles() {
     if (document.getElementById('payflow-modal-styles')) return;
-
     const style = document.createElement('style');
     style.id = 'payflow-modal-styles';
     style.textContent = `
@@ -566,8 +488,6 @@
     `;
     document.head.appendChild(style);
   }
-
-  // Public API
   window.PayFlow = {
     version: VERSION,
     init: init,
@@ -575,5 +495,4 @@
     checkout: checkout,
     createCheckoutSession: createCheckoutSession
   };
-
 })(window);

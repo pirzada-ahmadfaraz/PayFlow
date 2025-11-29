@@ -11,7 +11,6 @@ import { copyToClipboard } from "@/lib/utils";
 import { EXPLORER_URL } from "@/lib/constants";
 import { getAdaPrice, formatUsd, formatAda } from "@/lib/price";
 import type { Database } from "@/lib/supabase/types";
-
 type Invoice = Database["public"]["Tables"]["invoices"]["Row"] & {
   invoice_addresses?: {
     address: string;
@@ -28,20 +27,19 @@ type Invoice = Database["public"]["Tables"]["invoices"]["Row"] & {
     created_at: string;
   }[];
 };
-
 export default function InvoiceDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const { supabase } = useSupabase();
+  const {
+    supabase
+  } = useSupabase();
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [adaPrice, setAdaPrice] = useState<number>(0);
   const previousStatusRef = useRef<string | null>(null);
   const loadInvoiceRef = useRef<((silent?: boolean) => Promise<void>) | null>(null);
-
   const invoiceId = params.id as string;
-
   const fetchAdaPrice = async () => {
     try {
       const price = await getAdaPrice();
@@ -50,8 +48,6 @@ export default function InvoiceDetailPage() {
       console.error("Failed to fetch ADA price:", error);
     }
   };
-
-  // Initial load and setup
   useEffect(() => {
     const loadInvoice = async (silent = false) => {
       if (!silent) {
@@ -60,11 +56,8 @@ export default function InvoiceDetailPage() {
       try {
         const response = await fetch(`/api/invoices/${invoiceId}`);
         const data = await response.json();
-
         if (response.ok) {
           const newInvoice = data.invoice;
-          
-          // Check for status changes and show notifications
           if (previousStatusRef.current && previousStatusRef.current !== newInvoice.status && silent) {
             if (newInvoice.status === "paid") {
               toast.success("Payment received! Invoice is now paid.");
@@ -74,7 +67,6 @@ export default function InvoiceDetailPage() {
               toast.info("Partial payment received");
             }
           }
-          
           previousStatusRef.current = newInvoice.status;
           setInvoice(newInvoice);
         } else if (!silent) {
@@ -91,34 +83,28 @@ export default function InvoiceDetailPage() {
         }
       }
     };
-
-    // Store the function in ref for use in updateStatus
     loadInvoiceRef.current = loadInvoice;
-
-    // Initial load
     loadInvoice();
     fetchAdaPrice();
-
-    // Auto-refresh for pending/partial invoices every 10 seconds
     const refreshInterval = setInterval(() => {
-      // Only refresh if status is pending or partial
       if (previousStatusRef.current && ["pending", "partial"].includes(previousStatusRef.current)) {
         loadInvoice(true);
       }
     }, 10000);
-
     return () => clearInterval(refreshInterval);
   }, [invoiceId, router]);
-
   const updateStatus = async (newStatus: string) => {
     setIsUpdating(true);
     try {
       const response = await fetch(`/api/invoices/${invoiceId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus }),
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          status: newStatus
+        })
       });
-
       if (response.ok) {
         toast.success(`Invoice marked as ${newStatus}`);
         loadInvoiceRef.current?.();
@@ -131,7 +117,6 @@ export default function InvoiceDetailPage() {
       setIsUpdating(false);
     }
   };
-
   const handleCopyAddress = async () => {
     if (invoice?.invoice_addresses?.[0]?.address) {
       const success = await copyToClipboard(invoice.invoice_addresses[0].address);
@@ -140,7 +125,6 @@ export default function InvoiceDetailPage() {
       }
     }
   };
-
   const handleCopyLink = async () => {
     if (invoice?.invoice_addresses?.[0]?.address) {
       const paymentUrl = `${window.location.origin}/pay/${invoice.id}`;
@@ -150,18 +134,14 @@ export default function InvoiceDetailPage() {
       }
     }
   };
-
-  // Calculate USD equivalent
   const getUsdAmount = (adaAmount: string): string => {
     if (!adaPrice || adaPrice <= 0) return "";
     const ada = parseFloat(adaAmount);
     if (isNaN(ada)) return "";
     return formatUsd(ada * adaPrice);
   };
-
   if (isLoading) {
-    return (
-      <div className="space-y-6 animate-fadeIn">
+    return <div className="space-y-6 animate-fadeIn">
         <div className="h-8 w-48 bg-bg-tertiary rounded-lg animate-shimmer" />
         <Card>
           <div className="space-y-4">
@@ -169,27 +149,19 @@ export default function InvoiceDetailPage() {
             <div className="h-4 w-64 bg-bg-tertiary rounded animate-shimmer" />
           </div>
         </Card>
-      </div>
-    );
+      </div>;
   }
-
   if (!invoice) {
     return null;
   }
-
   const address = invoice.invoice_addresses?.[0]?.address;
   const paymentUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/pay/${invoice.id}`;
   const usdAmount = getUsdAmount(invoice.amount);
+  return <div className="space-y-6">
 
-  return (
-    <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between animate-fadeIn">
         <div>
-          <button
-            onClick={() => router.back()}
-            className="text-text-muted hover:text-text-secondary mb-3 flex items-center gap-1.5 text-sm transition-colors"
-          >
+          <button onClick={() => router.back()} className="text-text-muted hover:text-text-secondary mb-3 flex items-center gap-1.5 text-sm transition-colors">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
@@ -203,9 +175,9 @@ export default function InvoiceDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Info */}
+
         <div className="lg:col-span-2 space-y-6">
-          {/* Invoice Details */}
+
           <Card className="animate-fadeIn delay-100">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl bg-cyan-muted flex items-center justify-center">
@@ -229,11 +201,9 @@ export default function InvoiceDetailPage() {
                   <p className="font-medium text-text-primary">
                     {formatAda(parseFloat(invoice.amount))} <span className="text-text-muted">ADA</span>
                   </p>
-                  {usdAmount && (
-                    <p className="text-sm text-text-secondary">
+                  {usdAmount && <p className="text-sm text-text-secondary">
                       ≈ {usdAmount}
-                    </p>
-                  )}
+                    </p>}
                 </div>
               </div>
               <div>
@@ -245,21 +215,16 @@ export default function InvoiceDetailPage() {
               <div>
                 <p className="text-xs uppercase tracking-wide text-text-muted mb-1">Expires</p>
                 <p className="font-medium text-text-primary">
-                  {invoice.expires_at
-                    ? new Date(invoice.expires_at).toLocaleString()
-                    : "Never"}
+                  {invoice.expires_at ? new Date(invoice.expires_at).toLocaleString() : "Never"}
                 </p>
               </div>
-              {invoice.memo && (
-                <div className="col-span-2">
+              {invoice.memo && <div className="col-span-2">
                   <p className="text-xs uppercase tracking-wide text-text-muted mb-1">Memo</p>
                   <p className="font-medium text-text-primary">{invoice.memo}</p>
-                </div>
-              )}
+                </div>}
             </div>
           </Card>
 
-          {/* Payment Link - Prominent Section */}
           <Card className="animate-fadeIn delay-150 border-accent/30 bg-accent-muted/20">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center">
@@ -272,10 +237,7 @@ export default function InvoiceDetailPage() {
                 <p className="text-sm text-text-muted">Share this link with your customer</p>
               </div>
             </div>
-            <div 
-              onClick={handleCopyLink}
-              className="p-4 bg-bg-tertiary rounded-xl border border-border break-all font-mono text-sm text-accent cursor-pointer hover:border-accent hover:bg-accent-muted/30 transition-all duration-200 mb-4"
-            >
+            <div onClick={handleCopyLink} className="p-4 bg-bg-tertiary rounded-xl border border-border break-all font-mono text-sm text-accent cursor-pointer hover:border-accent hover:bg-accent-muted/30 transition-all duration-200 mb-4">
               {paymentUrl}
             </div>
             <Button variant="primary" onClick={handleCopyLink} fullWidth>
@@ -286,9 +248,7 @@ export default function InvoiceDetailPage() {
             </Button>
           </Card>
 
-          {/* Payment Address */}
-          {address && (
-            <Card className="animate-fadeIn delay-200">
+          {address && <Card className="animate-fadeIn delay-200">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 rounded-xl bg-accent-muted flex items-center justify-center">
                   <svg className="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
@@ -309,10 +269,8 @@ export default function InvoiceDetailPage() {
                 </svg>
                 Copy Address
               </Button>
-            </Card>
-          )}
+            </Card>}
 
-          {/* Payments */}
           <Card className="animate-fadeIn delay-300">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl bg-success-muted flex items-center justify-center">
@@ -325,28 +283,16 @@ export default function InvoiceDetailPage() {
                 <p className="text-sm text-text-muted">Received transactions</p>
               </div>
             </div>
-            {invoice.payments && invoice.payments.length > 0 ? (
-              <div className="space-y-3">
-                {invoice.payments.map((payment) => (
-                  <div
-                    key={payment.id}
-                    className="flex items-center justify-between p-4 bg-bg-tertiary rounded-xl border border-border"
-                  >
+            {invoice.payments && invoice.payments.length > 0 ? <div className="space-y-3">
+                {invoice.payments.map(payment => <div key={payment.id} className="flex items-center justify-between p-4 bg-bg-tertiary rounded-xl border border-border">
                     <div>
                       <p className="font-medium text-text-primary">
                         {formatAda(parseFloat(payment.amount))} {payment.currency}
                       </p>
-                      {adaPrice > 0 && (
-                        <p className="text-sm text-text-secondary">
+                      {adaPrice > 0 && <p className="text-sm text-text-secondary">
                           ≈ {formatUsd(parseFloat(payment.amount) * adaPrice)}
-                        </p>
-                      )}
-                      <a
-                        href={`${EXPLORER_URL}/transaction/${payment.tx_hash}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-accent hover:text-accent-hover font-mono transition-colors"
-                      >
+                        </p>}
+                      <a href={`${EXPLORER_URL}/transaction/${payment.tx_hash}`} target="_blank" rel="noopener noreferrer" className="text-sm text-accent hover:text-accent-hover font-mono transition-colors">
                         {payment.tx_hash.slice(0, 16)}...
                       </a>
                     </div>
@@ -356,27 +302,21 @@ export default function InvoiceDetailPage() {
                         {payment.confirmations} confirmations
                       </p>
                     </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12">
+                  </div>)}
+              </div> : <div className="text-center py-12">
                 <div className="w-14 h-14 rounded-2xl bg-bg-tertiary flex items-center justify-center mx-auto mb-4">
                   <svg className="w-7 h-7 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <p className="text-text-muted">No payments received yet</p>
-              </div>
-            )}
+              </div>}
           </Card>
         </div>
 
-        {/* Sidebar */}
         <div className="space-y-6">
-          {/* QR Code */}
-          {address && (
-            <Card className="animate-fadeIn delay-100">
+
+          {address && <Card className="animate-fadeIn delay-100">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 rounded-xl bg-bg-tertiary flex items-center justify-center">
                   <svg className="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
@@ -395,10 +335,8 @@ export default function InvoiceDetailPage() {
               <p className="text-sm text-text-muted text-center mt-4">
                 Scan with a Cardano wallet app
               </p>
-            </Card>
-          )}
+            </Card>}
 
-          {/* Actions */}
           <Card className="animate-fadeIn delay-200">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl bg-warning-muted flex items-center justify-center">
@@ -412,55 +350,36 @@ export default function InvoiceDetailPage() {
               </div>
             </div>
             <div className="space-y-3">
-              {invoice.status === "pending" && (
-                <>
-                  <Button
-                    fullWidth
-                    variant="success"
-                    onClick={() => updateStatus("paid")}
-                    loading={isUpdating}
-                  >
+              {invoice.status === "pending" && <>
+                  <Button fullWidth variant="success" onClick={() => updateStatus("paid")} loading={isUpdating}>
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     Mark as Paid
                   </Button>
-                  <Button
-                    fullWidth
-                    variant="secondary"
-                    onClick={() => updateStatus("cancelled")}
-                    loading={isUpdating}
-                  >
+                  <Button fullWidth variant="secondary" onClick={() => updateStatus("cancelled")} loading={isUpdating}>
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
                     Cancel Invoice
                   </Button>
-                </>
-              )}
-              {invoice.status === "paid" && (
-                <Button
-                  fullWidth
-                  onClick={() => router.push(`/dashboard/withdrawals?invoice=${invoice.id}`)}
-                >
+                </>}
+              {invoice.status === "paid" && <Button fullWidth onClick={() => router.push(`/dashboard/withdrawals?invoice=${invoice.id}`)}>
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
                   Withdraw Funds
-                </Button>
-              )}
-              <Button
-                fullWidth
-                variant="danger"
-                onClick={() => {
-                  if (confirm("Are you sure you want to delete this invoice?")) {
-                    fetch(`/api/invoices/${invoice.id}`, { method: "DELETE" }).then(() => {
-                      toast.success("Invoice deleted");
-                      router.push("/dashboard/invoices");
-                    });
-                  }
-                }}
-              >
+                </Button>}
+              <Button fullWidth variant="danger" onClick={() => {
+              if (confirm("Are you sure you want to delete this invoice?")) {
+                fetch(`/api/invoices/${invoice.id}`, {
+                  method: "DELETE"
+                }).then(() => {
+                  toast.success("Invoice deleted");
+                  router.push("/dashboard/invoices");
+                });
+              }
+            }}>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                 </svg>
@@ -470,6 +389,5 @@ export default function InvoiceDetailPage() {
           </Card>
         </div>
       </div>
-    </div>
-  );
+    </div>;
 }

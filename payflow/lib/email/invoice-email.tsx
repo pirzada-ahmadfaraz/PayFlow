@@ -1,6 +1,3 @@
-// Invoice Email Template for Resend
-// Uses inline styles for maximum email client compatibility
-
 interface InvoiceEmailProps {
   invoiceNumber: number;
   itemName: string;
@@ -11,7 +8,6 @@ interface InvoiceEmailProps {
   expiresAt?: string | null;
   paymentUrl: string;
 }
-
 export function generateInvoiceEmailHtml({
   invoiceNumber,
   itemName,
@@ -20,18 +16,15 @@ export function generateInvoiceEmailHtml({
   merchantName,
   memo,
   expiresAt,
-  paymentUrl,
+  paymentUrl
 }: InvoiceEmailProps): string {
-  const formattedExpiry = expiresAt
-    ? new Date(expiresAt).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : null;
-
+  const formattedExpiry = expiresAt ? new Date(expiresAt).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  }) : null;
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -215,8 +208,6 @@ export function generateInvoiceEmailHtml({
 </html>
   `.trim();
 }
-
-// Plain text version for email clients that don't support HTML
 export function generateInvoiceEmailText({
   invoiceNumber,
   itemName,
@@ -225,18 +216,15 @@ export function generateInvoiceEmailText({
   merchantName,
   memo,
   expiresAt,
-  paymentUrl,
+  paymentUrl
 }: InvoiceEmailProps): string {
-  const formattedExpiry = expiresAt
-    ? new Date(expiresAt).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : null;
-
+  const formattedExpiry = expiresAt ? new Date(expiresAt).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  }) : null;
   return `
 INVOICE #${invoiceNumber}
 ========================
@@ -260,4 +248,3 @@ Powered by PayFlow — Cardano Payment Links
 This is an automated invoice notification.
   `.trim();
 }
-

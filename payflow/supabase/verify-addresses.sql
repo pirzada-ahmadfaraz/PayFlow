@@ -1,12 +1,7 @@
--- ============================================
--- DIAGNOSTIC SQL: Verify Invoice Addresses
--- Run this in Supabase SQL Editor to check data
--- ============================================
 
--- 1. Check if invoice_addresses has any data at all
+
 SELECT COUNT(*) as total_addresses FROM invoice_addresses;
 
--- 2. Check all invoices and their addresses
 SELECT 
     i.id as invoice_id,
     i.invoice_number,
@@ -20,7 +15,6 @@ FROM invoices i
 LEFT JOIN invoice_addresses ia ON i.id = ia.invoice_id
 ORDER BY i.invoice_number DESC;
 
--- 3. Check specifically paid/overpaid invoices and their addresses
 SELECT 
     i.id as invoice_id,
     i.invoice_number,
@@ -33,7 +27,6 @@ LEFT JOIN invoice_addresses ia ON i.id = ia.invoice_id
 WHERE i.status IN ('paid', 'overpaid')
 ORDER BY i.invoice_number;
 
--- 4. Check RLS policies on invoice_addresses
 SELECT 
     schemaname,
     tablename,
@@ -45,13 +38,11 @@ SELECT
 FROM pg_policies 
 WHERE tablename = 'invoice_addresses';
 
--- 5. Check if there are orphaned addresses (addresses without invoices)
 SELECT ia.* 
 FROM invoice_addresses ia
 LEFT JOIN invoices i ON ia.invoice_id = i.id
 WHERE i.id IS NULL;
 
--- 6. Check foreign key relationship
 SELECT
     tc.constraint_name,
     tc.table_name,
@@ -65,10 +56,4 @@ JOIN information_schema.constraint_column_usage AS ccu
     ON ccu.constraint_name = tc.constraint_name
 WHERE tc.constraint_type = 'FOREIGN KEY'
     AND tc.table_name = 'invoice_addresses';
-
-
-
-
-
-
 

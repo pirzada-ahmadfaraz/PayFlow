@@ -3,19 +3,16 @@ import "./globals.css";
 import { CartProvider } from "@/lib/cart-context";
 import { Toaster } from "sonner";
 import Header from "@/components/Header";
-
 export const metadata: Metadata = {
   title: "Crypto Merch Store - Demo Store",
-  description: "Demo e-commerce store powered by PayFlow - Accept Cardano payments",
+  description: "Demo e-commerce store powered by PayFlow - Accept Cardano payments"
 };
-
 export default function RootLayout({
-  children,
+  children
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <html lang="en">
+  return <html lang="en">
       <body>
         <CartProvider>
           <Header />
@@ -31,20 +28,14 @@ export default function RootLayout({
               </p>
             </div>
           </footer>
-          <Toaster
-            position="bottom-right"
-            richColors
-            theme="dark"
-            toastOptions={{
-              style: {
-                background: '#1a1a24',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                color: '#ffffff',
-              },
-            }}
-          />
+          <Toaster position="bottom-right" richColors theme="dark" toastOptions={{
+          style: {
+            background: '#1a1a24',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            color: '#ffffff'
+          }
+        }} />
         </CartProvider>
       </body>
-    </html>
-  );
+    </html>;
 }

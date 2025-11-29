@@ -5,22 +5,18 @@
 @tailwind utilities;
 
 :root {
-  /* Core palette - Midnight with Electric Accents */
   --color-bg-primary: #0a0a0f;
   --color-bg-secondary: #12121a;
   --color-bg-tertiary: #1a1a24;
   --color-bg-elevated: #22222e;
 
-  /* Accent - Electric Coral */
   --color-accent: #ff6b4a;
   --color-accent-hover: #ff8266;
   --color-accent-muted: rgba(255, 107, 74, 0.15);
 
-  /* Secondary accent - Cyan */
   --color-cyan: #00d4ff;
   --color-cyan-muted: rgba(0, 212, 255, 0.15);
 
-  /* Semantic */
   --color-success: #00e676;
   --color-success-muted: rgba(0, 230, 118, 0.15);
   --color-warning: #ffab00;
@@ -28,12 +24,10 @@
   --color-error: #ff5252;
   --color-error-muted: rgba(255, 82, 82, 0.15);
 
-  /* Text */
   --color-text-primary: #ffffff;
   --color-text-secondary: #a0a0b0;
   --color-text-muted: #6b6b7b;
 
-  /* Borders */
   --color-border: rgba(255, 255, 255, 0.08);
   --color-border-hover: rgba(255, 255, 255, 0.15);
 }
@@ -58,13 +52,11 @@ body {
   line-height: 1.6;
 }
 
-/* Custom selection */
 ::selection {
   background: var(--color-accent);
   color: white;
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -83,20 +75,17 @@ body {
   background: var(--color-text-muted);
 }
 
-/* Focus states */
 *:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-/* Typography */
 h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
-/* Gradient text utility */
 .gradient-text {
   background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-cyan) 100%);
   -webkit-background-clip: text;
@@ -104,7 +93,6 @@ h1, h2, h3, h4, h5, h6 {
   background-clip: text;
 }
 
-/* Glass effect */
 .glass {
   background: rgba(18, 18, 26, 0.8);
   backdrop-filter: blur(20px);
@@ -112,7 +100,6 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid var(--color-border);
 }
 
-/* Geometric background pattern */
 .bg-grid {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
@@ -120,7 +107,6 @@ h1, h2, h3, h4, h5, h6 {
   background-size: 60px 60px;
 }
 
-/* Glow effects */
 .glow-accent {
   box-shadow: 0 0 60px rgba(255, 107, 74, 0.3);
 }
@@ -129,7 +115,6 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 0 60px rgba(0, 212, 255, 0.3);
 }
 
-/* Animations */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -173,7 +158,6 @@ h1, h2, h3, h4, h5, h6 {
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
-/* Button styles */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -210,12 +194,10 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--color-border-hover);
 }
 
-/* Ensure links are clickable */
 a {
   cursor: pointer;
 }
 
-/* Card styles */
 .card {
   background: var(--color-bg-secondary);
   border: 1px solid var(--color-border);
@@ -228,7 +210,6 @@ a {
   transform: translateY(-4px);
 }
 
-/* Status badges */
 .badge-success {
   background: var(--color-success-muted);
   color: var(--color-success);
