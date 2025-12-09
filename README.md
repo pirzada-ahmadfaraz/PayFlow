@@ -4,7 +4,7 @@
 
 PayFlow is a revolutionary payment gateway built on Cardano that enables merchants to accept cryptocurrency payments as easily as using Stripe. With unique addresses per invoice, automatic stablecoin conversion, and optional Hydra Layer 2 integration for instant settlements, PayFlow bridges the gap between traditional payment systems and blockchain technology.
 
-**Built for Cardano Hackathon 2025** | [Live Demo](#) | [Documentation](#)
+**Built for Cardano Hackathon 2025** 
 
 ---
 
